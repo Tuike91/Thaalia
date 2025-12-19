@@ -1,0 +1,13 @@
+services:
+  thaalia:
+    build: .
+    ports:
+      - "8501:8501"
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      # optional:
+      # - GEMINI_MODEL=gemini-2.5-flash-lite
+      # - MAX_MATERIAL_CHARS=20000
+    volumes:
+      - ./data:/app/data
+      - ./.chroma:/app/.chroma

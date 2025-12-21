@@ -23,6 +23,7 @@ Thaalia on Streamlit-sovellus avuksi tenttiin harjoitteluun. Sovelluksessa voi:
 ## Sovelluksen toiminta lyhyesti:
 Sovellus hyödyntää RAG-mallia (Retrieval-Augmented Generation), eli tekoälyn vastaukset perustuvat käyttäjän lataamaan kurssimateriaaliin.
 Peli hyödyntää RAG-hakua räätälöidyssä moodissa, jossa konteksti haetaan semanttisesti ChromaDB:stä aiheen perusteella. Satunnaismoodissa kysymykset muodostetaan satunnaisista materiaalichunkeista ilman semanttista rajausta.
+<br>Tarkoitus on siis hyödyntää kielimallia yhdessä käyttäjän oman materiaalin kanssa, jotta vastaukset ovat oikeaan sisältöön sidottuja ja oppimisen kannalta hyödyllisiä.
 
 ### 1️⃣ Materiaalin lataus
 - Käyttäjä voi ladata sovellukseen useita PDF-, DOCX- tai TXT-tiedostoja. 
@@ -47,13 +48,14 @@ Google Geminin mallit tuottavat:
 - keskusteluvastaukset
 - tiivistykset
 - monivalintapelikysymykset
-Peli voi toimia satunnaisesti koko materiaalista tai käyttäjän antaman aihepiirin perusteella.
+<br>Peli voi toimia satunnaisesti koko materiaalista tai käyttäjän antaman aihepiirin perusteella.
 
 ### 5️⃣ Tallennus
-- Muistiinpanot tallennetaan paikallisesti tekstitiedostoiksi (function calling).
+- Muistiinpanot tallennetaan tekstitiedostoiksi (function calling).
 - Peli tallentaa pistetiedot leaderboardiin, joka säilyy sovelluksen omassa datakansiossa.
 
-Tarkoitus on siis hyödyntää kielimallia yhdessä käyttäjän oman materiaalin kanssa, jotta vastaukset ovat oikeaan sisältöön sidottuja ja oppimisen kannalta hyödyllisiä.
+Huom! Docker-versiossa data säilyy vain kontin elinkaaren ajan.
+
 
 ## Käyttöönotto paikallisesti
 
@@ -93,10 +95,12 @@ streamlit run app.py
 
 Avaa selain: http://localhost:8501
 
-### Docker-ajaminen
+## Käyttöönotto Dockerilla
 
 Sovellus tarvitsee Google Gemini -API-avaimen ympäristömuuttujaan GEMINI_API_KEY tai GOOGLE_API_KEY.
 Avain ei kuulu projektiin eikä GitHubiin.
+
+Docker-versiossa data säilyy vain kontin elinkaaren ajan. Jos haluat tallettaa muistiinpanot pysyvästi, kopioi ne erikseen kontista tai käytä sovellusta ilman Dockeria.
 
 Huom. Docker desktop -sovellus täytyy olla käynnissä.
 
@@ -130,9 +134,12 @@ docker compose up --build
 
 Avaa: http://localhost:8501
 
-Pysäytys
+### Kontin pysäytys
 
-Paina terminaalissa Ctrl + C ja tarvittaessa aja:
+Paina terminaalissa Ctrl + C pysäyttääksesi sovelluksen.
+
+Jos haluat lisäksi sulkea ja poistaa käynnissä olleen kontin, aja:
+
 ```bash
 docker compose down
 ```

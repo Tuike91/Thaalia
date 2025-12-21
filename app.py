@@ -16,6 +16,8 @@ with st.spinner(
         get_material_files,
         remove_file_from_material_store,
         has_materials,
+        list_material_entries,
+        set_file_enabled,
     )
     from backend.notes_llm import create_note_via_llm
     from backend.materials import get_material_truncation_info
@@ -107,25 +109,26 @@ def show_mode_selector():
         "Valitse kurssimateriaalitiedosto (vain yksi kerrallaan):",
         accept_multiple_files=False,
         type=["pdf", "txt", "docx"],
-        key="uploader",
+        key=f"uploader_{len(list_material_entries())}"
     )
 
     st.sidebar.caption(
-        "💡 Suositus: enintään noin 5–10 sivun mittainen tiedosto "
-        "(liian suuret tiedostot voivat hidastaa sovellusta)."
+        "💡 Voit lisätä useamman tiedoston yksi kerrallaan. "
+        "Jokaisen tiedoston voi ottaa käyttöön tai poistaa käytöstä myöhemmin."
     )
+    st.sidebar.caption(
+    "💡 Suositus: enintään noin 5–10 sivun mittainen tai noin 20 000 merkkiä per tiedosto."
+)
 
+    # Lisää uusi materiaali
     if st.sidebar.button("Lisää materiaali"):
         if files:
             with st.spinner("Lisätään materiaalia ja päivitetään vektori-indeksi..."):
-                # Tallennetaan materiaali
+                # Tallennetaan materiaali varastoon
                 add_files_to_material_store([files])
 
-                # Haetaan koko materiaali tekstinä
+                # Rakennetaan Chroma-indeksi KAIKISTA käytössä olevista materiaaleista
                 full_text = get_material_text()
-
-                # Rakennetaan Chroma-indeksi tästä tekstistä
-                
                 build_index_from_material(full_text)
 
             st.sidebar.success("Materiaali ja indeksi päivitetty onnistuneesti!")
@@ -133,30 +136,58 @@ def show_mode_selector():
         else:
             st.sidebar.warning("Valitse ensin tiedosto.")
 
-
-    st.sidebar.markdown("### 📚 Käytössä oleva materiaali")
+    st.sidebar.markdown("### 📚 Käytössä olevat materiaalit")
 
     if has_materials():
         info = get_material_truncation_info()
         if info:
             st.sidebar.warning(
-                f"⚠️ Ladattu materiaali oli {info['original_length']:,} merkkiä. "
-                f"Sovelluksessa käytetään ensimmäiset {info['used_length']:,} merkkiä."
+                f"⚠️✂️ Jotakin materiaalia on katkaistu: alkuperäinen pituus "
+                f"{info['original_length']:,} merkkiä, käytössä {info['used_length']:,} merkkiä."
             )
 
-    current_files = get_material_files()
-    if current_files:
-        for name in current_files:
-            col1, col2 = st.sidebar.columns([0.8, 0.2])
-            with col1:
-                st.markdown(f"- **{name}**")
-            with col2:
-                if st.button("🗑", key=f"del_{name}"):
-                    remove_file_from_material_store(name)
-                    st.sidebar.success("Materiaali poistettu.")
-                    st.rerun()
+        entries = list_material_entries()
+        if entries:
+            for entry in entries:
+                name = entry["name"]
+                enabled = entry.get("enabled", True)
+                truncated = entry.get("truncated", False)
+
+                col1, col2, col3 = st.sidebar.columns([0.6, 0.25, 0.15])
+
+                # Nimi (+ ✂️ jos truncate)
+                with col1:
+                    label = f"**{name}**"
+                    if truncated:
+                        label += " ✂️"
+                    st.markdown(label)
+
+                # Käytössä-checkbox
+                with col2:
+                    new_enabled = st.checkbox(
+                        "Käytössä",
+                        value=enabled,
+                        key=f"enabled_{entry['id']}",
+                    )
+                    if new_enabled != enabled:
+                        set_file_enabled(name, new_enabled)
+                        full_text = get_material_text()
+                        build_index_from_material(full_text)
+                        st.rerun()
+
+                # Roskis
+                with col3:
+                    if st.button("🗑", key=f"del_{entry['id']}"):
+                        remove_file_from_material_store(name)
+                        full_text = get_material_text()
+                        build_index_from_material(full_text)
+                        st.sidebar.success("Materiaali poistettu.")
+                        st.rerun()
+        else:
+            st.sidebar.write("_Ei vielä materiaalia._")
     else:
         st.sidebar.write("_Ei vielä materiaalia._")
+
 
 
 def show_leaderboard():

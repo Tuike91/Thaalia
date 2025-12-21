@@ -20,6 +20,41 @@ Thaalia on Streamlit-sovellus avuksi tenttiin harjoitteluun. Sovelluksessa voi:
 - .chroma/ – ChromaDB:n paikallinen persistent storage (luodaan ajossa)
 - requirements.txt
 
+## Sovelluksen toiminta lyhyesti:
+Sovellus hyödyntää RAG-mallia (Retrieval-Augmented Generation), eli tekoälyn vastaukset perustuvat käyttäjän lataamaan kurssimateriaaliin.
+Peli hyödyntää RAG-hakua räätälöidyssä moodissa, jossa konteksti haetaan semanttisesti ChromaDB:stä aiheen perusteella. Satunnaismoodissa kysymykset muodostetaan satunnaisista materiaalichunkeista ilman semanttista rajausta.
+
+### 1️⃣ Materiaalin lataus
+- Käyttäjä voi ladata sovellukseen useita PDF-, DOCX- tai TXT-tiedostoja. 
+- Teksti normalisoidaan ja tarvittaessa katkaistaan maksimipituuteen (20 000 merkkiä per tiedosto), jotta kokonaisvolyymi pysyy hallittuna.
+
+### 2️⃣ Vektori-indeksointi
+- Käytössä olevat tiedostot yhdistetään tekstiksi.
+- Teksti muutetaan embeddingeiksi (sentence-transformers MiniLM).
+- Vektorit tallennetaan ChromaDB:hen.
+- Kun materiaaleja lisätään, poistetaan tai otetaan käyttöön/pois käytöstä, indeksi päivittyy automaattisesti.
+
+### 3️⃣ Tiedonhaku
+Sovellus hakee vastauksia RAG-periaatteella:
+
+- käyttäjän kysymys → embedding
+- ChromaDB palauttaa semanttisesti lähimmät tekstilohkot
+- lohkot syötetään tekoälylle kontekstiksi
+
+### 4️⃣ Generointi
+Google Geminin mallit tuottavat:
+
+- keskusteluvastaukset
+- tiivistykset
+- monivalintapelikysymykset
+Peli voi toimia satunnaisesti koko materiaalista tai käyttäjän antaman aihepiirin perusteella.
+
+### 5️⃣ Tallennus
+- Muistiinpanot tallennetaan paikallisesti tekstitiedostoiksi (function calling).
+- Peli tallentaa pistetiedot leaderboardiin, joka säilyy sovelluksen omassa datakansiossa.
+
+Tarkoitus on siis hyödyntää kielimallia yhdessä käyttäjän oman materiaalin kanssa, jotta vastaukset ovat oikeaan sisältöön sidottuja ja oppimisen kannalta hyödyllisiä.
+
 ## Käyttöönotto paikallisesti
 
 ### 1) Luo virtuaaliympäristö ja asenna riippuvuudet
@@ -38,6 +73,7 @@ macOS / Linux:
 source venv/bin/activate
 ```
 
+Riippuvuuksien asennus:
 ```bash
 pip install -r requirements.txt
 ```
@@ -61,6 +97,8 @@ Avaa selain: http://localhost:8501
 
 Sovellus tarvitsee Google Gemini -API-avaimen ympäristömuuttujaan GEMINI_API_KEY tai GOOGLE_API_KEY.
 Avain ei kuulu projektiin eikä GitHubiin.
+
+Huom. Docker desktop -sovellus täytyy olla käynnissä.
 
 ### 1) Kloonaa projekti ja siirry kansioon
 ```bash

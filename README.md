@@ -51,7 +51,7 @@ Google Geminin mallit tuottavat:
 <br>Peli voi toimia satunnaisesti koko materiaalista tai käyttäjän antaman aihepiirin perusteella.
 
 ### 5️⃣ Tallennus
-- Muistiinpanot tallennetaan tekstitiedostoiksi (function calling).
+- Muistiinpanot voidaan tallentaa tekstitiedostoiksi (function calling).
 - Peli tallentaa pistetiedot leaderboardiin, joka säilyy sovelluksen omassa datakansiossa.
 
 Huom! Docker-versiossa data säilyy vain kontin elinkaaren ajan.

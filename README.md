@@ -59,7 +59,15 @@ Huom! Docker-versiossa data säilyy vain kontin elinkaaren ajan.
 
 ## Käyttöönotto paikallisesti
 
-### 1) Luo virtuaaliympäristö ja asenna riippuvuudet
+Sovellus tarvitsee Google Gemini -API-avaimen ympäristömuuttujaan GEMINI_API_KEY tai GOOGLE_API_KEY.
+Avain ei kuulu projektiin eikä GitHubiin. Luo avain Google AI Studiossa.
+
+### 1) Kloonaa projekti ja avaa esimerkiksi VSCodessa
+
+```bash
+git clone <repo_url>
+```
+### 2) Luo virtuaaliympäristö ja asenna riippuvuudet
 
 ```bash
 python -m venv venv
@@ -79,7 +87,7 @@ Riippuvuuksien asennus:
 ```bash
 pip install -r requirements.txt
 ```
-### 2) API-avain
+### 3) API-avain
 
 Luo API-avain Google AI Studiossa ja lisää se ympäristömuuttujaan:
 ```bash
@@ -88,7 +96,7 @@ GEMINI_API_KEY="YOUR_KEY"
 
 (Vaihtoehtoisesti voit käyttää GOOGLE_API_KEY-muuttujaa.)
 
-### 3) Aja sovellus Streamlitissä
+### 4) Aja sovellus Streamlitissä
 ```bash
 streamlit run app.py
 ```
@@ -98,19 +106,19 @@ Avaa selain: http://localhost:8501
 ## Käyttöönotto Dockerilla
 
 Sovellus tarvitsee Google Gemini -API-avaimen ympäristömuuttujaan GEMINI_API_KEY tai GOOGLE_API_KEY.
-Avain ei kuulu projektiin eikä GitHubiin.
+Avain ei kuulu projektiin eikä GitHubiin. Luo avain Google AI Studiossa.
 
 Docker-versiossa data säilyy vain kontin elinkaaren ajan. Jos haluat tallettaa muistiinpanot pysyvästi, kopioi ne erikseen kontista tai käytä sovellusta ilman Dockeria.
 
-Huom. Docker desktop -sovellus täytyy olla käynnissä.
 
 ### 1) Kloonaa projekti ja siirry kansioon
 ```bash
 git clone <repo_url>
 cd <repo_kansio>
 ```
+### 2) Avaa Docker desktop -sovellus
 
-### 2) Aseta API-avain ja käynnistä (valitse oma käyttöjärjestelmä)
+### 3) Aseta API-avain ja käynnistä (valitse oma käyttöjärjestelmä)
 
 Windows (PowerShell):
 ```bash
@@ -130,7 +138,7 @@ export GEMINI_API_KEY="OMA_AVAIN"
 docker compose up --build
 ```
 
-### 3) Avaa sovellus selaimessa
+### 4) Avaa sovellus selaimessa
 
 Avaa: http://localhost:8501
 
